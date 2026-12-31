@@ -106,7 +106,7 @@ public class CompilateralCompiler extends JavacCompiler {
 
     /// @return why the compilation must go to plain javac, or `null` if it can run in parallel
     private static String unsupported(CompilerConfiguration config, String[] sources, int threads) throws CompilerException {
-        int min = Integer.getInteger("compilateral.minFiles", 50);
+        int min = Integer.getInteger("compilateral.minFiles", 200);
         if (threads < 2) {
             return "only one thread";
         }

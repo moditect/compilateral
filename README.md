@@ -27,7 +27,7 @@ For builds of some seconds, add `-XX:TieredStopAtLevel=1` to `MAVEN_OPTS`: the C
 javac for the cores. Leave it out for builds of a minute or more, which are faster with C2.
 
 `-Dmaven.compiler.compilerId=javac` turns it off for a build. Further system properties: `compilateral.threads`
-(default: all cores) and `compilateral.minFiles` (default: 50).
+(default: all cores) and `compilateral.minFiles` (default: 200).
 
 ## How it works
 
