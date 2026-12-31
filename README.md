@@ -4,6 +4,24 @@ Speeds up Maven builds with large modules by compiling each module with several 
 
 **Experimental.** There are no releases; build it from source. Use it for local builds, not for artifacts you publish.
 
+## When does it help?
+
+When one or two large Java modules take up most of the build. Times of entire Maven builds without tests, on a 16-core
+Ryzen 9 9950X:
+
+| Build | javac | Compilateral |
+|---|---|---|
+| Trino, `trino-main` and the modules it needs (`install`) | 37.9 s | 21.5 s |
+| Hardwood (`verify`) | 8.4 s | 6.7 s |
+| Debezium (`test-compile`) | 28.1 s | 28.1 s |
+| Flink with `-T 8` (`install`) | 117 s | 118 s |
+
+`trino-main` has about 5,000 source files. Debezium's code is spread over many small modules. In Flink, much of the time
+goes into Scala and packaging, and `-T 8` already uses several cores.
+
+Main or test sources of a module with fewer than 200 files are compiled by plain javac, as generating the headers would
+take longer than it saves.
+
 ## Usage
 
 Build and install it (JDK 25):
@@ -23,9 +41,6 @@ The build must run on JDK 25 with `maven-compiler-plugin` 3.x (tried with 3.16.0
     --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED
     --add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED
 
-For builds of some seconds, add `-XX:TieredStopAtLevel=1` to `MAVEN_OPTS`: the C2 compiler otherwise competes with
-javac for the cores. Leave it out for builds of a minute or more, which are faster with C2.
-
 `-Dmaven.compiler.compilerId=javac` turns it off for a build. Further system properties: `compilateral.threads`
 (default: all cores) and `compilateral.minFiles` (default: 200).
 
@@ -43,5 +58,6 @@ preview features, a forked javac, missing JVM flags, and sources whose signature
 
 - Without `-parameters`, anonymous classes get `arg0`, ... as names of the constructor parameters they take over from a
   superclass, as they do for a superclass from a jar. This is debug information only.
+- Some compiler-generated parameters lack the `final` flag, which is visible only through reflection.
 - `HeaderCompleter` calls a non-public method of javac, `TransTypes.addBridges`, which a new JDK may change.
   `CompilateralCompilerTest` compares the class files with those of plain javac.
