@@ -31,7 +31,7 @@ take longer than it saves.
 
 Build and install it (JDK 25):
 
-    mvn install
+    ./mvnw install
 
 Then pass the extension to any Maven build. The project's POM needs no change:
 
