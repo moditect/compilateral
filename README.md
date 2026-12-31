@@ -51,6 +51,8 @@ The build must run on JDK 25 with `maven-compiler-plugin` 3.x (tried with 3.16.0
 
 ## How it works
 
+![Flow of a compilation. Turbine reads the sources, the dependency JARs and, packed into temporary JARs, the class directories of the class path, and writes headers.jar with the signatures of all sources. HeaderCompleter completes that file. One javac per CPU thread, 32 in this example, then compiles its group of the sources against headers.jar and the class path. The class files go to a staging directory and, if all groups succeed, to target/classes or target/test-classes.](images/flow.png)
+
 1. [Turbine](https://github.com/google/turbine) writes a jar with the signatures of all sources of the module.
 2. `HeaderCompleter` adds what Turbine omits: bridge methods and the `abstract` flag of enums with abstract methods.
 3. The sources are split into groups of similar size, and one javac per thread compiles each group against that jar.
