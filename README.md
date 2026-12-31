@@ -19,6 +19,11 @@ Ryzen 9 9950X:
 `trino-main` has about 5,000 source files. Debezium's code is spread over many small modules. In Flink, much of the time
 goes into Scala and packaging, and `-T 8` already uses several cores.
 
+One recorded run each of the Trino builds, with times as reported by Maven. The table has the average of two other runs,
+including the start of the JVM.
+
+![Timeline of two Maven builds of trino-main on a 16-core machine, without running tests. With plain javac, the build takes 38 seconds, 25 of them for compiling trino-main, and mostly uses only a few of the 32 CPU threads. With Compilateral, it takes 20 seconds, 7 of them for compiling trino-main, during which nearly all CPU threads are busy most of the time.](images/trino-main.png)
+
 Main or test sources of a module with fewer than 200 files are compiled by plain javac, as generating the headers would
 take longer than it saves.
 
